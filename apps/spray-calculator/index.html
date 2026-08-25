@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Spray Calculator</title>
+<style>
+  :root{
+    --header-blue:#0a4a86;
+    --bg:#e3e9e8;
+    --card-bg:#eef2f1;
+    --card-border:#aeb9b8;
+    --green:#3f9a2c;
+    --green-dark:#2f6f21;
+    --text-dark:#1a1a1a;
+    --text-muted:#6b7573;
+    --input-bg:#ffffff;
+    --nav-bg:#ffffff;
+    --nav-active:#0a4a86;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#c9c9c9;
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+  .device{
+    width:100%;
+    max-width:420px;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 0 24px rgba(0,0,0,0.25);
+  }
+  header{
+    background:var(--header-blue);
+    color:#fff;
+    padding:18px 16px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .hamburger{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    cursor:pointer;
+  }
+  .hamburger span{
+    width:26px;
+    height:3px;
+    background:#fff;
+    border-radius:2px;
+  }
+  header h1{
+    font-size:1.35rem;
+    letter-spacing:0.5px;
+    margin:0;
+    font-weight:700;
+  }
+  main{
+    flex:1;
+    padding:20px 18px 100px;
+  }
+  .section-label{
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--text-dark);
+    margin:0 0 12px;
+  }
+  .mode-select{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .mode-card{
+    background:var(--card-bg);
+    border:2px solid var(--card-border);
+    border-radius:6px;
+    padding:14px 6px 12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    text-align:center;
+    transition:border-color .15s, background .15s;
+  }
+  .mode-card svg{width:34px;height:34px;stroke:#8b9694;fill:none;}
+  .mode-card span{font-size:0.85rem;font-weight:700;color:var(--text-muted);}
+  .mode-card.active{
+    border-color:var(--green);
+    background:#eef7ea;
+  }
+  .mode-card.active svg{stroke:var(--green);}
+  .mode-card.active span{color:var(--green);}
+
+  .field-row{
+    display:grid;
+    grid-template-columns:56px 1fr;
+    align-items:start;
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .field-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding-top:6px;
+  }
+  .field-icon svg{width:40px;height:40px;stroke:#8b9694;fill:none;}
+  .field-label{
+    font-size:1.02rem;
+    font-weight:700;
+    color:var(--text-dark);
+    margin-bottom:8px;
+  }
+  .unit-select{
+    width:100%;
+    padding:12px 14px;
+    background:var(--input-bg);
+    border:none;
+    border-bottom:2px solid #cfd6d5;
+    font-size:1rem;
+    color:var(--text-dark);
+    margin-bottom:2px;
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9l6 6 6-6' stroke='%23333' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    background-size:18px;
+  }
+  .stepper{
+    display:grid;
+    grid-template-columns:56px 1fr 56px;
+    background:var(--input-bg);
+    border-bottom:2px solid #cfd6d5;
+  }
+  .stepper button{
+    border:none;
+    background:transparent;
+    font-size:1.4rem;
+    font-weight:400;
+    color:#333;
+    cursor:pointer;
+    padding:14px 0;
+  }
+  .stepper button:active{background:#e6e6e6;}
+  .stepper input{
+    border:none;
+    outline:none;
+    text-align:center;
+    font-size:1.15rem;
+    background:transparent;
+    color:var(--text-dark);
+    width:100%;
+    -moz-appearance:textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button{
+    -webkit-appearance:none;margin:0;
+  }
+  .readonly-value{
+    background:#f4f4f2;
+    border-bottom:2px solid #cfd6d5;
+    padding:14px;
+    text-align:center;
+    font-size:1.15rem;
+    color:var(--text-muted);
+  }
+
+  .calc-btn{
+    width:100%;
+    padding:16px;
+    background:var(--green-dark);
+    color:#fff;
+    border:none;
+    border-radius:2px;
+    font-size:1.2rem;
+    font-weight:700;
+    letter-spacing:1px;
+    cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,0.15);
+    margin-top:6px;
+  }
+  .calc-btn:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(0,0,0,0.15);}
+
+  .result{
+    margin-top:26px;
+    font-size:1.7rem;
+    font-weight:400;
+    color:var(--text-dark);
+    min-height:2.2rem;
+  }
+  .result.empty{color:#9aa3a1;font-size:1rem;}
+
+  nav{
+    background:var(--nav-bg);
+    border-top:1px solid #ddd;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    position:fixed;
+    bottom:0;
+    width:100%;
+    max-width:420px;
+  }
+  nav .nav-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    padding:10px 4px 12px;
+    cursor:pointer;
+    color:#8b9694;
+  }
+  nav .nav-item svg{width:26px;height:26px;stroke:#8b9694;fill:none;}
+  nav .nav-item span{font-size:0.68rem;font-weight:600;text-align:center;}
+  nav .nav-item.active{color:var(--nav-active);}
+  nav .nav-item.active svg{stroke:var(--nav-active);}
+
+  .toast{
+    position:fixed;
+    bottom:80px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:#222;
+    color:#fff;
+    padding:10px 18px;
+    border-radius:20px;
+    font-size:0.85rem;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s, transform .2s;
+    max-width:420px;
+    text-align:center;
+    z-index:20;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="device">
+  <header>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+    <h1>SPRAY CALCULATOR</h1>
+  </header>
+
+  <main>
+    <div class="section-label">Select</div>
+    <div class="mode-select" id="modeSelect">
+      <div class="mode-card" data-mode="flow">
+        <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3c-2 3-4 5.5-4 8.5A4 4 0 0 0 9 15.5 4 4 0 0 0 13 11.5C13 8.5 11 6 9 3Z"/>
+          <circle cx="17" cy="8" r="3.4"/>
+          <path d="M17 6.3V8l1.2 1"/>
+        </svg>
+        <span>Flow Rate</span>
+      </div>
+      <div class="mode-card" data-mode="appRate">
+        <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3c-1.4 2.2-2.8 4-2.8 6a2.8 2.8 0 0 0 5.6 0c0-2-1.4-3.8-2.8-6Z"/>
+          <path d="M20 4 4 20"/>
+          <rect x="13" y="13" width="7" height="7"/>
+        </svg>
+        <span>Application Rate</span>
+      </div>
+      <div class="mode-card" data-mode="speed">
+        <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15h4l2-4h4l2 4h4"/>
+          <path d="M6 15v3M18 15v3"/>
+          <circle cx="7" cy="18.5" r="1.4"/>
+          <circle cx="17" cy="18.5" r="1.4"/>
+          <path d="M9 8h6l1 3H8Z"/>
+          <path d="M15 4h3l2 4"/>
+          <path d="M20 15h1"/>
+        </svg>
+        <span>Speed</span>
+      </div>
+    </div>
+
+    <div id="fields"></div>
+
+    <button class="calc-btn" id="calcBtn">CALCULATE</button>
+
+    <div class="result empty" id="result">Enter values and press Calculate</div>
+  </main>
+
+  <nav id="bottomNav">
+    <div class="nav-item active" data-nav="tips">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="3" width="4" height="8"/><path d="M8 21v-3a4 4 0 0 1 8 0v3"/><path d="M6 11h12M6 14h12M6 17h12"/></svg>
+      <span>Find Spray Tips</span>
+    </div>
+    <div class="nav-item" data-nav="distributor">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg>
+      <span>Find Distributor</span>
+    </div>
+    <div class="nav-item" data-nav="favorites">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 14.5 10l6 .7-4.4 4 1.2 6-5.3-3-5.3 3 1.2-6-4.4-4 6-.7Z"/></svg>
+      <span>Favorites</span>
+    </div>
+    <div class="nav-item" data-nav="calibration">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="20" rx="1.5"/><path d="M9 7h6M9 12h6M9 17h6"/></svg>
+      <span>Calibration</span>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var SQFT_PER_ACRE_1000 = 43.56;   // 1000-sqft units per acre
+  var CONST = 5940;                 // GPM = GPA * MPH * spacing(in) / 5940
+
+  var state = {
+    mode: 'flow',
+    speed: 4,
+    spacing: 10,
+    appRate: 1.1,
+    appRateUnit: '1000sqft',
+    flow: 1.0
+  };
+
+  var fieldsEl = document.getElementById('fields');
+  var resultEl = document.getElementById('result');
+  var modeSelectEl = document.getElementById('modeSelect');
+  var toastEl = document.getElementById('toast');
+
+  var ICONS = {
+    speed: '<svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h5l1.5-3h5L16 16h5"/><path d="M5 16v3M19 16v3"/><circle cx="6" cy="19.3" r="1.3"/><circle cx="18" cy="19.3" r="1.3"/><path d="M8 9h6l1 3H7Z"/><path d="M14 5h3l2 4"/></svg>',
+    spacing: '<svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v7M20 9v7"/><path d="M4 12h16"/><path d="M4 12l3-2M4 12l3 2M20 12l-3-2M20 12l-3 2"/></svg>',
+    appRate: '<svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c-1.4 2.2-2.8 4-2.8 6a2.8 2.8 0 0 0 5.6 0c0-2-1.4-3.8-2.8-6Z"/><path d="M20 4 4 20"/><rect x="13" y="13" width="7" height="7"/></svg>',
+    flow: '<svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3c-2 3-4 5.5-4 8.5A4 4 0 0 0 9 15.5 4 4 0 0 0 13 11.5C13 8.5 11 6 9 3Z"/><circle cx="17" cy="8" r="3.4"/><path d="M17 6.3V8l1.2 1"/></svg>'
+  };
+
+  function toGPA(value, unit){
+    return unit === 'acre' ? value : value * SQFT_PER_ACRE_1000;
+  }
+  function fromGPA(gpa, unit){
+    return unit === 'acre' ? gpa : gpa / SQFT_PER_ACRE_1000;
+  }
+
+  function clampMin(v){ return v < 0 ? 0 : v; }
+
+  function numberField(cfg){
+    // cfg: {key, label, icon, step, min}
+    var wrap = document.createElement('div');
+    wrap.className = 'field-row';
+    wrap.innerHTML =
+      '<div class="field-icon">' + cfg.icon + '</div>' +
+      '<div>' +
+        '<div class="field-label">' + cfg.label + '</div>' +
+        '<div class="stepper">' +
+          '<button type="button" data-act="dec">−</button>' +
+          '<input type="number" step="' + cfg.step + '" value="' + state[cfg.key] + '">' +
+          '<button type="button" data-act="inc">+</button>' +
+        '</div>' +
+      '</div>';
+    var input = wrap.querySelector('input');
+    var dec = wrap.querySelector('[data-act="dec"]');
+    var inc = wrap.querySelector('[data-act="inc"]');
+
+    function commit(v){
+      state[cfg.key] = v;
+      input.value = v;
+    }
+    input.addEventListener('input', function(){
+      var v = parseFloat(input.value);
+      if (!isNaN(v)) state[cfg.key] = v;
+    });
+    input.addEventListener('blur', function(){
+      var v = parseFloat(input.value);
+      commit(isNaN(v) ? 0 : clampMin(v));
+    });
+    dec.addEventListener('click', function(){
+      commit(clampMin(round(state[cfg.key] - cfg.step, cfg.step)));
+    });
+    inc.addEventListener('click', function(){
+      commit(round(state[cfg.key] + cfg.step, cfg.step));
+    });
+    return wrap;
+  }
+
+  function round(v, step){
+    var decimals = (String(step).split('.')[1] || '').length;
+    return parseFloat(v.toFixed(decimals));
+  }
+
+  function appRateField(){
+    var wrap = document.createElement('div');
+    wrap.className = 'field-row';
+    wrap.innerHTML =
+      '<div class="field-icon">' + ICONS.appRate + '</div>' +
+      '<div>' +
+        '<div class="field-label">Application Rate</div>' +
+        '<select class="unit-select" id="appRateUnit">' +
+          '<option value="1000sqft">Gal/1000 sq-ft</option>' +
+          '<option value="acre">Gal/Acre</option>' +
+        '</select>' +
+        '<div class="stepper">' +
+          '<button type="button" data-act="dec">−</button>' +
+          '<input type="number" step="0.1" value="' + state.appRate + '">' +
+          '<button type="button" data-act="inc">+</button>' +
+        '</div>' +
+      '</div>';
+    var sel = wrap.querySelector('#appRateUnit');
+    sel.value = state.appRateUnit;
+    sel.addEventListener('change', function(){ state.appRateUnit = sel.value; });
+
+    var input = wrap.querySelector('input');
+    var dec = wrap.querySelector('[data-act="dec"]');
+    var inc = wrap.querySelector('[data-act="inc"]');
+    function commit(v){ state.appRate = v; input.value = v; }
+    input.addEventListener('input', function(){
+      var v = parseFloat(input.value);
+      if (!isNaN(v)) state.appRate = v;
+    });
+    input.addEventListener('blur', function(){
+      var v = parseFloat(input.value);
+      commit(isNaN(v) ? 0 : clampMin(v));
+    });
+    dec.addEventListener('click', function(){ commit(clampMin(round(state.appRate - 0.1, 0.1))); });
+    inc.addEventListener('click', function(){ commit(round(state.appRate + 0.1, 0.1)); });
+    return wrap;
+  }
+
+  function renderFields(){
+    fieldsEl.innerHTML = '';
+    if (state.mode === 'flow'){
+      fieldsEl.appendChild(numberField({key:'speed', label:'Speed (Miles/Hour)', icon:ICONS.speed, step:1}));
+      fieldsEl.appendChild(numberField({key:'spacing', label:'Spray Tip Spacing (Inches)', icon:ICONS.spacing, step:1}));
+      fieldsEl.appendChild(appRateField());
+    } else if (state.mode === 'appRate'){
+      fieldsEl.appendChild(numberField({key:'speed', label:'Speed (Miles/Hour)', icon:ICONS.speed, step:1}));
+      fieldsEl.appendChild(numberField({key:'spacing', label:'Spray Tip Spacing (Inches)', icon:ICONS.spacing, step:1}));
+      fieldsEl.appendChild(numberField({key:'flow', label:'Flow Rate (Gallons/Minute)', icon:ICONS.flow, step:0.1}));
+    } else if (state.mode === 'speed'){
+      fieldsEl.appendChild(numberField({key:'flow', label:'Flow Rate (Gallons/Minute)', icon:ICONS.flow, step:0.1}));
+      fieldsEl.appendChild(numberField({key:'spacing', label:'Spray Tip Spacing (Inches)', icon:ICONS.spacing, step:1}));
+      fieldsEl.appendChild(appRateField());
+    }
+    resultEl.textContent = 'Enter values and press Calculate';
+    resultEl.classList.add('empty');
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    Array.prototype.forEach.call(modeSelectEl.children, function(card){
+      card.classList.toggle('active', card.dataset.mode === mode);
+    });
+    renderFields();
+  }
+
+  modeSelectEl.addEventListener('click', function(e){
+    var card = e.target.closest('.mode-card');
+    if (card) setMode(card.dataset.mode);
+  });
+
+  document.getElementById('calcBtn').addEventListener('click', function(){
+    resultEl.classList.remove('empty');
+    if (state.mode === 'flow'){
+      var gpa = toGPA(state.appRate, state.appRateUnit);
+      var gpm = (gpa * state.speed * state.spacing) / CONST;
+      resultEl.textContent = fmt(gpm) + ' Gallons/Minute';
+    } else if (state.mode === 'appRate'){
+      if (state.speed === 0 || state.spacing === 0){
+        resultEl.textContent = 'Speed and Spacing must be greater than 0';
+        return;
+      }
+      var gpaResult = (state.flow * CONST) / (state.speed * state.spacing);
+      var displayVal = fromGPA(gpaResult, state.appRateUnit);
+      var unitLabel = state.appRateUnit === 'acre' ? 'Gal/Acre' : 'Gal/1000 sq-ft';
+      resultEl.textContent = fmt(displayVal) + ' ' + unitLabel;
+    } else if (state.mode === 'speed'){
+      var gpaSpeed = toGPA(state.appRate, state.appRateUnit);
+      if (gpaSpeed === 0 || state.spacing === 0){
+        resultEl.textContent = 'Application Rate and Spacing must be greater than 0';
+        return;
+      }
+      var mph = (state.flow * CONST) / (gpaSpeed * state.spacing);
+      resultEl.textContent = fmt(mph) + ' Miles/Hour';
+    }
+  });
+
+  function fmt(v){
+    if (!isFinite(v)) return '—';
+    return (Math.round(v * 100) / 100).toString();
+  }
+
+  var toastTimer;
+  document.getElementById('bottomNav').addEventListener('click', function(e){
+    var item = e.target.closest('.nav-item');
+    if (!item) return;
+    Array.prototype.forEach.call(this.children, function(el){ el.classList.remove('active'); });
+    item.classList.add('active');
+    if (item.dataset.nav !== 'tips'){
+      toastEl.textContent = item.querySelector('span').textContent + ' — coming soon';
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+    }
+  });
+
+  setMode('flow');
+})();
+</script>
+</body>
+</html>
